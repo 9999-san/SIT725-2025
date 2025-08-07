@@ -1,37 +1,20 @@
-var express = require("express")
-const mongoose = require('mongoose');
-var app = express()
-app.use(express.static(__dirname+'/public'))
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-const cardList = [
-{
-title: "Kitten 2",
-image: "images/kit.jpeg",
-link: "About Kitten 2",
-desciption: "Demo desciption about kitten 2"
-},
-{
-title: "Kitten 3",
-image: "images/kit.jpeg",
-link: "About Kitten 3",
-desciption: "Demo desciption about kitten 3"
-}
-]
-app.get('/api/projects', async (req, res) => {
-const projects = await Project.find({});
-res.json({ statusCode: 200, data: projects, message: "Success" });
-})
+const express = require('express');
+const app = express();
+const PORT = 3000;
 
-mongoose.connect('mongodb://localhost:27017/myprojectDB');
-mongoose.connection.on('connected', () => {
-console.log('Connected to MongoDB!');
+// Import route file
+const foodRoutes = require('./routes/food');
+
+// Mount the route at /api/food
+app.use('/api/food', foodRoutes);
+
+// Root route
+app.get('/', (req, res) => {
+  res.send('Welcome to the Food Menu Home Page!');
 });
 
-const ProjectSchema = new mongoose.Schema({
-title: String,
-image: String,
-link: String,
-description: String,
+app.listen(PORT, () => {
+  console.log(`Server is running at http://localhost:${PORT}`);
 });
-const Project = mongoose.model('Project', ProjectSchema);
+
+app.use('/api/food', require('./routes/food'));
